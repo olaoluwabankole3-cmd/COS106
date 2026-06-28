@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Block any browser extension console errors or unhandled rejections in sandbox environment
+      (function() {
+        var suppressPatterns = [
+          'Failed to get initial state',
+          'Sender:',
+          'metamask',
+          'brave',
+          'extension',
+          'wallet'
+        ];
+        function shouldSuppress(msg) {
+          if (!msg) return false;
+          var str = String(msg);
+          return suppressPatterns.some(function(pattern) {
+            return str.indexOf(pattern) !== -1;
+          });
+        }
+        var orgError = console.error;
+        console.error = function() {
+          var args = Array.prototype.slice.call(arguments);
+          var msg = args.map(function(arg) {
+            try {
+              return typeof arg === 'object' ? JSON.stringify(arg) : String(arg);
+            } catch(e) {
+              return String(arg);
+            }
+          }).join(' ');
+          if (shouldSuppress(msg)) return;
+          orgError.apply(console, arguments);
+        };
+        window.addEventListener('error', function(event) {
+          if (event.message && shouldSuppress(event.message)) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function(event) {
+          var reason = event.reason;
+          var message = reason && (reason.message || String(reason));
+          if (message && shouldSuppress(message)) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true);
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COS 106 Student Portfolio & Academic Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased font-sans overflow-x-hidden min-h-screen">
+    <div id="root"></div>
+    <!-- Three.js and GLTFLoader CDNs for live 3D preview in React -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
